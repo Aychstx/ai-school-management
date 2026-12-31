@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI School and Academy Management System — by Ayesha Qaisar</title>
+<style>
+:root{--navy:#172333;--cream:#F8EDE5;--peach:#E8CFC0;--ink:#1D2227;--accent:#b45f3f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:28px 20px}header h1{margin:0 0 8px;font-size:30px}header p{margin:0;color:var(--peach)}
+main{max-width:1180px;margin:auto;padding:20px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--peach);border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(23,35,51,.07)}
+.stat b{font-size:28px;color:var(--navy)}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:18px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+label{font-weight:700;font-size:13px}input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #d9b8a5;border-radius:10px;background:#fff}
+button{background:var(--navy);color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700}button.alt{background:var(--accent)}button.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #f0ddd0;text-align:left}.pill{padding:3px 9px;border-radius:99px;background:#e7f5e9}.pill.pend{background:#fde8e0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}footer{text-align:center;padding:24px;color:#555}
+@media print{header,.no-print{display:none}body{background:#fff}}
+</style></head><body>
+<header><h1>AI School and Academy Management System</h1><p>Students, attendance, fees, teachers and timetable — one smart dashboard by Ayesha Qaisar, Professional Web Developer, Researcher and Mentor.</p></header>
+<main>
+<section class="stats">
+<div class="card stat"><span>Total Students</span><br><b id="stStudents">0</b></div>
+<div class="card stat"><span>Present Today</span><br><b id="stPresent">0</b></div>
+<div class="card stat"><span>Fee Collected (Month)</span><br><b id="stCollected">PKR 0</b></div>
+<div class="card stat"><span>Fee Pending</span><br><b id="stPending">PKR 0</b></div>
+</section>
+<div class="grid">
+<section class="card no-print"><h2>Add Student</h2>
+<label>Student name</label><input id="sName" placeholder="e.g. Ahmed Khan">
+<label>Class</label><select id="sClass"><option>Matric</option><option>FSc Pre-Medical</option><option>FSc Pre-Engineering</option><option>ICS</option><option>I.Com</option><option>FA</option><option>BS Computer Science</option><option>Python</option><option>AI</option></select>
+<label>Parent WhatsApp</label><input id="sPhone" placeholder="03xx xxxxxxx">
+<label>Monthly fee (PKR)</label><input id="sFee" type="number" value="4000">
+<label>Fee status</label><select id="sStatus"><option>Pending</option><option>Paid</option></select>
+<button onclick="addStudent()">Add Student</button>
+<h2 style="margin-top:26px">Teachers</h2><div id="teachers"></div>
+<h2 style="margin-top:26px">Timetable</h2><div id="timetable"></div>
+</section>
+<section class="card"><h2>Students, Attendance and Fees</h2>
+<div class="toolbar no-print"><input id="q" placeholder="Search student or class..." oninput="render()"><button class="ghost" onclick="window.print()">Print Report</button></div>
+<div style="overflow:auto"><table><thead><tr><th>Student</th><th>Class</th><th>Fee</th><th>Status</th><th>Today</th><th class="no-print">Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty"></p>
+</section></div>
+<section class="card" style="margin-top:18px"><h2>Need this for your school or academy?</h2>
+<p>This live demo runs in your browser. A custom full-stack version can include secure admin and teacher logins, parent portal, online fee payments, SMS/WhatsApp reminders, exams and results, and cloud backup.</p>
+<p><a href="mailto:aychstx@gmail.com">aychstx@gmail.com</a> · <a href="https://ayeshaqaisar.aychstx.workers.dev">ayeshaqaisar.aychstx.workers.dev</a> · <a href="https://www.linkedin.com/in/aychstx/">LinkedIn</a></p></section>
+</main><footer>Built by Ayesha Qaisar — Professional Web Developer, Researcher and Mentor</footer>
+<script>
+const KEY='aq-school-v1';let students=JSON.parse(localStorage.getItem(KEY)||'[]');
+const teachers=[['Ayesha Qaisar','Computer Science / Mentor'],['Science Faculty','Physics, Chemistry, Biology'],['Mathematics Faculty','Matric and Intermediate'],['English Faculty','English and Communication']];
+const timetable=[['Monday','Matric Science','4:00–5:30 PM'],['Tuesday','FSc Pre-Medical','4:00–5:30 PM'],['Wednesday','ICS Computer','5:00–6:30 PM'],['Thursday','Python and AI','6:00–7:30 PM'],['Friday','Revision and Tests','4:00–6:00 PM']];
+function save(){localStorage.setItem(KEY,JSON.stringify(students))}
+function money(n){return 'PKR '+Number(n||0).toLocaleString('en-PK')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addStudent(){const name=sName.value.trim();if(!name)return alert('Enter student name');
+students.push({id:'STU-'+Date.now().toString().slice(-6),name,cls:sClass.value,phone:sPhone.value.trim(),fee:+sFee.value||0,status:sStatus.value,present:false});
+save();sName.value='';sPhone.value='';render()}
+function togglePresent(id){let s=students.find(x=>x.id===id);s.present=!s.present;save();render()}
+function toggleFee(id){let s=students.find(x=>x.id===id);s.status=s.status==='Paid'?'Pending':'Paid';save();render()}
+function remind(id){let s=students.find(x=>x.id===id);let msg=`Assalamualaikum, this is a gentle fee reminder for ${s.name} (${s.cls}). Monthly fee ${money(s.fee)} is pending. Please contact the academy office. Thank you.`;
+let num=(s.phone||'').replace(/\D/g,'');if(num.startsWith('0'))num='92'+num.slice(1);
+window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank')}
+function removeStudent(id){if(confirm('Remove this student?')){students=students.filter(x=>x.id!==id);save();render()}}
+function render(){let q=document.getElementById('q').value.toLowerCase();
+let list=students.filter(s=>(s.name+' '+s.cls).toLowerCase().includes(q));
+rows.innerHTML=list.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small>${s.id}</small></td><td>${esc(s.cls)}</td><td>${money(s.fee)}</td>
+<td><span class="pill ${s.status==='Paid'?'':'pend'}">${s.status}</span></td><td>${s.present?'Present':'Absent'}</td>
+<td class="no-print"><button class="ghost" onclick="togglePresent('${s.id}')">${s.present?'Mark Absent':'Mark Present'}</button>
+<button class="ghost" onclick="toggleFee('${s.id}')">${s.status==='Paid'?'Mark Pending':'Mark Paid'}</button>
+${s.status==='Pending'?`<button class="alt" onclick="remind('${s.id}')">WhatsApp Reminder</button>`:''}
+<button class="ghost" onclick="removeStudent('${s.id}')">Delete</button></td></tr>`).join('');
+empty.textContent=list.length?'':'No students yet. Add your first student from the form.';
+stStudents.textContent=students.length;stPresent.textContent=students.filter(s=>s.present).length;
+stCollected.textContent=money(students.filter(s=>s.status==='Paid').reduce((a,s)=>a+s.fee,0));
+stPending.textContent=money(students.filter(s=>s.status==='Pending').reduce((a,s)=>a+s.fee,0));
+teachersEl();timetableEl()}
+function teachersEl(){document.getElementById('teachers').innerHTML=teachers.map(t=>`<p><b>${t[0]}</b><br><small>${t[1]}</small></p>`).join('')}
+function timetableEl(){document.getElementById('timetable').innerHTML='<table>'+timetable.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('')+'</table>'}
+render();
+</script></body></html>
